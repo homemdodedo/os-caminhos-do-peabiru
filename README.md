@@ -38,6 +38,10 @@ JavaScript sans étape de compilation ; les fichiers sont chargés dans l'ordre 
 | `render3d.js`, `ui.js`, `tuto.js`, `emblemes.js`, `audio.js` | Affichage, interface, tutoriel, emblèmes, sons |
 | `i18n.js`, `save.js` | Traductions, sauvegarde |
 
+## Créateur
+
+Jeu imaginé et créé par **M. Fingermann**, avec l'aide de Claude (Anthropic) pour le code.
+
 ## Sources et crédits
 
 Le jeu s'inspire de l'archéologie et de l'histoire, mais il simplifie et invente : ce n'est pas un document historique. Les emblèmes sont des dessins originaux.
