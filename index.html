@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]:not([hidden=until-found i]){display:none!important}.langs{width:max-content;margin:0 0 12px}
+</style>
+<title>Os caminhos do Peabirú</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion : un jeu de stratégie, chaud et terreux
+   IDEA un textile andin et une poterie marajoara : bandes, escaliers, rouge cochenille, ocre, noir
+   PICTURE la carte 3D elle-même, plein écran
+   COLOUR fond terre sombre #1a1410, rouge #b3261e, ocre #e0a526, crème #f3e6c8
+   TYPE Alegreya 800 titres + Alegreya Sans texte
+   LAYOUT barre de ressources en haut, panneau de commande en bas (minimap / sélection / ordres) */
+:root{color-scheme:dark;--bg:#1a1410;--panel:#2a201a;--panel2:#352820;--edge:#5a4330;--ink:#f3e6c8;--mute:#c4b090;--red:#b3261e;--ochre:#e0a526;--ok:#7bc96f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#game,#ov2d{position:fixed;inset:0;width:100%;height:100%;display:block}
+#game{touch-action:none}#ov2d{pointer-events:none}
+.weave{height:7px;background:repeating-linear-gradient(90deg,var(--red) 0 12px,var(--ochre) 12px 16px,#1a1410 16px 20px,var(--ink) 20px 22px,#1a1410 22px 26px,var(--ochre) 26px 30px)}
+#top{position:fixed;top:0;left:0;right:0;padding-top:env(safe-area-inset-top,0px);background:linear-gradient(#2a201aee,#2a201ad0);border-bottom:1px solid var(--edge);z-index:5}
+#topin{display:flex;gap:8px;align-items:center;padding:5px max(12px,env(safe-area-inset-right,0px)) 5px max(12px,env(safe-area-inset-left,0px));flex-wrap:wrap}
+.res{display:flex;align-items:center;gap:6px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res i{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid #0006}
+.r-f i{background:radial-gradient(circle at 40% 40%,#ffd27a,#d9822b)}.r-b i{background:linear-gradient(90deg,#7a5230 0 30%,#a5753f 30% 60%,#6b4226 60%)}.r-p i{background:linear-gradient(135deg,#d7d4cc,#8c8a83)}.r-o i{background:radial-gradient(circle at 35% 35%,#fff3a0,#e0a526 60%,#9c6b0a)}
+.res.pop i{border-radius:50%;background:var(--ink)}
+.cats{color:var(--mute);font-size:13px}
+#age{color:var(--ochre);font-family:Alegreya,serif;font-weight:800}
+.sp{flex:1}
+#fps{color:var(--mute);font-size:12px;min-width:38px}@media (max-width:1400px){#fps,#rcats{display:none}#topin{gap:6px}#topin .tbtn{padding:4px 6px}}
+.tbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:4px 8px;font:inherit;font-weight:700;cursor:pointer;min-height:32px}
+.tbtn:hover{border-color:var(--ochre)}.tbtn:disabled{opacity:.4}
+#techs .thead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#techs h2{font:800 34px Alegreya,serif;margin:4px 0 2px;color:var(--ochre)}#techs .sub{color:var(--mute)}
+.tscroll{overflow-x:auto;margin-top:12px;border:1px solid var(--edge);border-radius:10px;background:#1f1813}
+.tree{position:relative}.tree svg{position:absolute;inset:0;pointer-events:none}
+.era{position:absolute;top:0;height:30px;display:flex;align-items:center;justify-content:center;font:800 15px Alegreya,serif;color:var(--ochre);border-bottom:1px solid var(--edge);background:#2a201a}
+.era+.era{border-left:1px dashed var(--edge)}
+.tn{position:absolute;width:176px;height:58px;padding:5px 8px;border-radius:8px;border:1px solid var(--edge);background:var(--panel2);cursor:pointer;overflow:hidden;font-size:12px;line-height:1.25;color:var(--mute)}
+.tn b{display:block;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn .c{position:absolute;right:7px;top:6px;font-size:11px;color:#9fd8ff;font-weight:700}
+.tn .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tn.known{background:#4a3a1c;border-color:var(--ochre)}.tn.known b{color:#ffe7a8}.tn.known .c{color:var(--ochre)}
+.tn.avail{border-color:#9fd8ff}.tn.avail:hover{background:#3d3226}
+.tn.locked{opacity:.55}.tn.cur{box-shadow:0 0 0 2px #9fd8ff;background:#22384a}
+.tn .bar{position:absolute;left:0;bottom:0;height:4px;background:#9fd8ff}
+.tn .q{position:absolute;right:6px;bottom:5px;background:#9fd8ff;color:#1a1410;border-radius:9px;padding:0 6px;font-weight:800;font-size:11px}
+#techs .wh{font:800 22px Alegreya,serif;margin:18px 0 8px}
+.wonders{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.wonders div{border:1px solid var(--edge);border-radius:8px;padding:8px 10px;background:var(--panel2);color:var(--mute);font-size:13px}.wonders b{color:var(--ink);display:block;font-size:15px}
+.wonders .mine{border-color:var(--ochre)}.wonders .mine b{color:#ffe7a8}
+#bTech.pick{border-color:#9fd8ff;box-shadow:0 0 0 2px #9fd8ff55}#techMini{color:#9fd8ff;font-size:12px}
+#diplo{max-height:calc(100vh - 80px);overflow:auto}
+#postureBox{margin:2px 0 10px;color:var(--mute);font-size:13px}#postureBox .seg{margin:4px 0}
+#raceBox table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}#raceBox td,#raceBox th{padding:4px 6px;border-bottom:1px solid var(--edge);text-align:left}#raceBox th{color:var(--ochre);font-weight:700}
+#raceBox .bar{height:5px;background:#3a2d24;border-radius:3px;overflow:hidden;min-width:60px}#raceBox .bar i{display:block;height:100%;background:var(--ochre)}
+#raceBox h4{margin:12px 0 0;font:800 17px Alegreya,serif}
+#bAuto.on{border-color:#6dbf5a;color:#d8ffd0;box-shadow:0 0 0 2px #6dbf5a44}#bDiplo.war{border-color:#ff5a4a;color:#ffd0c8}#bDiplo.offer{border-color:var(--ochre);box-shadow:0 0 0 2px #e0a52655}
+.seg{display:flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel);color:var(--ink);border:0;padding:8px 12px;font:inherit;cursor:pointer;min-height:40px}
+.seg button.on{background:var(--ochre);color:#1a1410;font-weight:700}
+#speed2 button{padding:4px 8px;min-height:32px;font-size:13px}
+#left{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(60px + env(safe-area-inset-top,0px));z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#msgs{display:flex;flex-direction:column;gap:4px;max-width:min(70vw,460px)}
+#msgs div{background:#1a1410d9;border-left:3px solid var(--mute);padding:4px 10px;border-radius:0 6px 6px 0;font-weight:500}
+#msgs .alert{border-color:#ff5a4a;color:#ffd0c8}#msgs .ok{border-color:var(--ok)}#msgs .warn{border-color:var(--ochre)}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--panel) 97%,transparent);border-top:1px solid var(--edge);padding-bottom:env(safe-area-inset-bottom,0px)}
+#panelin{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));height:186px}
+#mini{width:168px;height:168px;border:1px solid var(--edge);border-radius:4px;image-rendering:pixelated;cursor:pointer;touch-action:none}
+#info{overflow:hidden;display:flex;flex-direction:column;gap:5px}
+#info h3{margin:0;font:800 20px/1.1 Alegreya,serif}
+#info .sub{color:var(--mute);font-size:14px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-size:14px}
+.hpbar{height:6px;background:#0008;border-radius:3px;overflow:hidden;max-width:260px}.hpbar b{display:block;height:100%;background:var(--ok)}
+.queue,.multi{display:flex;gap:5px;flex-wrap:wrap}.multi{overflow:auto}
+.qi{position:relative;width:38px;height:38px;border:1px solid var(--edge);border-radius:5px;background:var(--panel2);cursor:pointer;overflow:hidden}
+.multi .qi{width:32px;height:32px}
+.qi canvas{width:100%;height:100%}.qi b{position:absolute;left:0;bottom:0;height:4px;background:var(--ochre)}.qi.blk{outline:2px solid #ff5a4a}
+#cmds{display:grid;grid-template-columns:repeat(6,50px);grid-auto-rows:50px;gap:5px;align-content:start;overflow:auto}
+.cb{position:relative;border:1px solid var(--edge);border-radius:6px;background:var(--panel2);cursor:pointer;padding:0;color:var(--ink);font:700 11px/1.05 "Alegreya Sans",sans-serif;overflow:hidden}
+.cb:hover{border-color:var(--ochre);background:#45342a}.cb:active{transform:translateY(1px)}
+.cb.off{opacity:.35}.cb.poor canvas{filter:grayscale(.85) brightness(.8)}.cb.act{border-color:var(--ochre);background:#5a4426}
+.cb canvas{width:100%;height:100%;display:block}
+.cb .lbl{position:absolute;inset:auto 0 0 0;background:#000a;padding:1px 0;font-size:10px}
+.cb .txt{display:grid;place-items:center;height:100%;padding:1px;font-size:10px;text-align:center;hyphens:manual}
+#tip{position:fixed;z-index:30;pointer-events:none;background:#140f0cf2;border:1px solid var(--ochre);border-radius:8px;padding:8px 12px;max-width:300px;font-size:14px}
+.mkt{grid-column:1/-1;grid-row:span 3;display:grid;gap:5px;align-content:start}.mkt .mr{display:flex;gap:5px;align-items:center}.mkt .mr>span{width:72px;font-size:13px;color:var(--mute)}
+.mkt button{min-width:44px;height:36px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--panel2);border:1px solid var(--edge);border-radius:6px;color:var(--ink);font:inherit;cursor:pointer}.mkt button.on{border-color:var(--ochre);background:#5a4330}.mkt .mr{flex-wrap:wrap}.mkt .troc{flex:1 0 100%;border-color:var(--ochre)}.mkt .troc.poor{opacity:.55}.mkt .troc b{font-size:13px}.mkt .mr>span{flex:none}.sm .mkt{gap:3px}.sm .mkt button{height:32px;min-width:42px;padding:0 6px}.sm .mkt .mr>span{width:64px;font-size:12px}.sm .mkt .mr{flex-wrap:nowrap}.sm .mkt .troc{flex:1 1 0}@media(max-width:560px){.mkt .troc b{display:none}}
+.ups{display:flex;flex-wrap:wrap;gap:2px 12px}
+.cours{display:flex;flex-wrap:wrap;gap:4px 14px;margin:5px 0 2px}.cours .up{color:#ff8a7a}.cours .dn{color:var(--ok)}
+#traceTip{position:fixed;z-index:29;pointer-events:none;background:#140f0ce6;border:1px solid var(--ochre);border-radius:6px;padding:4px 9px;font-size:13px;white-space:nowrap}
+#tip b{font-family:Alegreya,serif;font-size:16px}#tip .warn{color:#ff8a7a}#tip .mute{color:var(--mute)}
+.cost{display:flex;gap:10px;margin:4px 0}.cost .res{font-size:14px}.cost .bad{color:#ff8a7a}
+#diplo{position:fixed;z-index:12;right:max(12px,env(safe-area-inset-right,0px));top:calc(58px + env(safe-area-inset-top,0px));width:min(560px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--edge);border-radius:10px;overflow:hidden;box-shadow:0 10px 30px #0008}
+#diplo .pad{padding:12px 16px}
+#diplo h3{margin:0 0 6px;font:800 22px Alegreya,serif;display:flex;justify-content:space-between;align-items:center}
+.drow{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--edge)}
+.drow.dead{opacity:.45}.dot{width:14px;height:14px;border-radius:50%}
+.dn b{display:block;font-family:Alegreya,serif;font-size:17px}.dn small{color:var(--mute)}
+.dseg button{padding:6px 9px;min-height:36px;font-size:13px}
+.dseg button.on.guerre{background:#c0392b;color:#fff}.dseg button.on.commerce{background:#3f9a55;color:#fff}
+.offer{background:var(--panel2);padding:8px 10px;border-radius:8px;margin:10px 0 0}
+.ov{position:fixed;inset:0;z-index:20;background:#140f0cf2;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(5vw,16px,env(safe-area-inset-left,0px))}
+.ovin{max-width:1240px;margin:0 auto}
+.ov h1{font:800 clamp(40px,7vw,72px)/1 Alegreya,serif;margin:10px 0 4px;letter-spacing:-.02em}.ov h1 span{color:var(--ochre)}
+.lead{color:var(--mute);font-size:18px;max-width:66ch;margin:0 0 14px}
+.reg{font:800 20px Alegreya,serif;margin:14px 0 8px;color:var(--ochre)}
+.civs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.civ{display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--edge);border-radius:10px;padding:0 0 12px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;overflow:hidden}
+.civ:hover{border-color:var(--mute)}.civ.on{border-color:var(--ochre);box-shadow:0 0 0 2px var(--ochre)}
+.civ .band{height:30px;background:linear-gradient(135deg,#1a1410 25%,transparent 25%) 0 0/20px 20px,linear-gradient(225deg,#1a1410 25%,transparent 25%) 0 0/20px 20px,var(--c)}
+.civ .band{position:relative}.civ .band .emb{position:absolute;right:12px;top:8px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}.emb{display:block;flex:none}.civ h2,.civ .where{padding-right:96px}.civ .where{min-height:42px}.civ .motif{color:var(--mute);font-size:13px;font-style:italic}
+.civ h2{font:800 24px/1.05 Alegreya,serif;margin:8px 14px 0}
+.civ .where{color:var(--mute);font-size:14px;margin:2px 14px 6px}
+.civ p{margin:4px 14px 0;font-size:14.5px}.civ .k{color:var(--ochre);font-weight:700}.civ .hist{color:var(--mute)}
+.opts{display:flex;gap:18px;flex-wrap:wrap;align-items:end;margin:18px 0}
+.opts label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+.go{background:var(--red);color:#fff;border:0;border-radius:10px;padding:14px 30px;font:800 22px Alegreya,serif;cursor:pointer;min-height:52px}.go:hover{background:#cf3328}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px;margin-top:20px;border-top:1px solid var(--edge);padding-top:14px}
+.help h4{margin:0 0 4px;font:800 18px Alegreya,serif;color:var(--ochre)}.help li{font-size:15px}.help ul{margin:0;padding-left:18px}
+kbd{background:var(--panel2);border:1px solid var(--edge);border-radius:4px;padding:0 5px;font:700 13px "Alegreya Sans",sans-serif}
+.endbox{max-width:560px;margin:10vh auto 0;background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+.endbox .pad{padding:22px 26px}.endbox h2{font:800 48px/1 Alegreya,serif;margin:0 0 6px}
+.endbox table{width:100%;border-collapse:collapse;margin:14px 0;font-variant-numeric:tabular-nums}.endbox td{padding:6px 4px;border-bottom:1px solid var(--edge)}.endbox td:last-child{text-align:right}
+#tipday{background:var(--panel);border-left:4px solid var(--ochre);padding:10px 14px;border-radius:0 8px 8px 0;max-width:70ch}
+#nogl{display:none;max-width:60ch;margin:20vh auto;padding:0 16px;font-size:18px}
+#tools{display:contents}#bMenu,#bBox{display:none}#bDesel{display:none}
+#tuto{pointer-events:auto;width:min(340px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--ochre);border-radius:10px;padding:10px 14px;box-shadow:0 8px 24px #0008;transition:background .3s}
+#evBox{background:#1a1410e6;border-left:4px solid var(--ochre);border-radius:0 8px 8px 0;padding:6px 12px;max-width:min(340px,100%);font-size:14px}#evBox b{font:800 17px Alegreya,serif;color:var(--ochre)}#evBox.alert{border-color:#ff7a5a}#evBox.alert b{color:#ffb09a}#evBox span{color:var(--mute);font-variant-numeric:tabular-nums}.sm #evBox{padding:4px 9px;font-size:12.5px;line-height:1.25}.sm #evBox b{font-size:15px}
+#tuto.ok{background:#2c4426}#tuto .th{display:flex;justify-content:space-between;gap:10px;font:800 19px Alegreya,serif;color:var(--ochre)}#tuto .th span{color:var(--mute);font:500 13px/2 "Alegreya Sans",sans-serif}#tuto p{margin:4px 0 8px}#tuto .tb{display:flex;gap:8px;flex-wrap:wrap}
+.go.alt{background:var(--panel2);color:var(--ink);border:2px solid var(--ochre)}.go.alt:hover{background:#4a3829}#guide{z-index:24;background:#140f0c}.gtop{display:flex;justify-content:space-between;align-items:center;gap:12px}.gtop h2{font:800 clamp(32px,5vw,48px)/1.1 Alegreya,serif;margin:0}#guide h3{font:800 22px Alegreya,serif;color:var(--ochre);margin:6px 0}.pas{margin:0;padding-left:24px;max-width:72ch;font-size:16px}.pas li{margin:6px 0}.astuce{border-left:4px solid var(--ochre);background:var(--panel);padding:10px 14px;max-width:72ch}.qn{position:absolute;right:1px;top:0;font:700 12px 'Alegreya Sans',sans-serif;color:#fff;background:#000a;padding:0 3px;border-radius:3px}
+#contBox{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0;color:var(--mute)}#contBox .go{background:var(--ochre);color:#1a1410}.tg.on{border-color:var(--ok)}.note{color:var(--mute);font-size:14px}#saveMsg{color:var(--ok);margin:0}
+@media(prefers-reduced-motion:reduce){#tuto{transition:none}}
+/* téléphone et petites fenêtres */
+.sm #topin{gap:9px;flex-wrap:nowrap;padding-top:3px;padding-bottom:3px}.sm .cats,.sm #fps,.sm #age{display:none}.sm #top .weave,.sm #panel .weave{height:4px}.sm #top .res{font-size:14px;gap:4px}
+.sm #bMenu{display:block;font-size:22px;line-height:1;min-width:44px;min-height:40px;padding:0}.sm #bBox{display:block}.sm #bBox.on{border-color:var(--ochre);background:#5a4426}
+.sm #top{z-index:7}.sm #tools{display:none}.sm #tools.open{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:absolute;right:max(8px,env(safe-area-inset-right,0px));top:100%;width:min(330px,calc(100vw - 16px));padding:10px;background:var(--panel);border:1px solid var(--edge);border-radius:0 0 10px 10px;box-shadow:0 10px 24px #000a}
+.sm #tools .tbtn{min-height:44px}.sm #speed2{grid-column:1/-1}.sm #speed2 button{flex:1;min-height:44px;padding:4px 2px}
+.sm #left{top:calc(52px + env(safe-area-inset-top,0px));max-width:calc(100vw - 128px)}.sm #msgs{max-width:100%;font-size:13px}.sm #msgs div:nth-last-child(n+4){display:none}.sm #tuto{width:min(300px,100%);padding:7px 10px;font-size:14px}.sm #tuto .th{font-size:16px}.sm #tuto p{line-height:1.3}.sm #tuto .tbtn{min-height:40px;font-size:13px}
+.sm #mini{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:calc(54px + env(safe-area-inset-top,0px));width:96px;height:96px;z-index:4;box-shadow:0 2px 10px #000a}
+.sm #panelin{display:grid;grid-template-columns:minmax(150px,30%) minmax(0,1fr) 44px;height:auto;max-height:118px;gap:8px;padding-top:6px;padding-bottom:6px}
+.sm.nosel #panel{background:none;border:0;pointer-events:none}.sm.nosel #panel .weave,.sm.nosel #info,.sm.nosel #cmds{display:none}.sm.nosel #mini{pointer-events:auto}
+.sm #bDesel{display:block;min-height:44px;align-self:start;padding:0}.sm #info{max-height:104px;overflow:auto;gap:3px}.sm #info h3{font-size:16px}.sm #info .sub{font-size:12.5px;line-height:1.25}.sm #info .hpbar~.sub{display:none}.sm .stats{font-size:12.5px;gap:8px}
+.sm #cmds{grid-template-columns:repeat(auto-fill,48px);grid-auto-rows:48px;max-height:104px}
+.sm #diplo{top:calc(52px + env(safe-area-inset-top,0px));max-height:calc(100vh - 60px);z-index:13}.sm .drow{grid-template-columns:14px minmax(0,1fr) auto}.sm .drow .dseg{grid-column:1/-1;grid-row:2}.sm .drow .dseg button{flex:1;min-height:44px}.sm .drow>.tbtn{grid-column:3;grid-row:1}
+.sm .ov{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}.sm .endbox{margin-top:0}.sm .endbox h2{font-size:34px}.sm .opts .seg button{padding:8px 10px;min-height:44px}
+.sm .civs{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.sm .civ .hist{display:none}
+@media(max-width:560px){.sm #panelin{grid-template-columns:minmax(0,1fr) 44px;max-height:176px}.sm #info{max-height:62px}.sm #cmds{grid-column:1/-1}.sm #topin{gap:6px}.sm #top .res{font-size:13px}.sm #clock{display:none}}
+</style>
+</head><body>
+
+<canvas id="game"></canvas>
+<canvas id="ov2d"></canvas>
+<div id="top"><div class="weave"></div><div id="topin">
+  <span class="res r-f" title="Nourriture"><i></i><span id="rf">0</span></span>
+  <span class="res r-b" title="Bois"><i></i><span id="rb">0</span></span>
+  <span class="res r-p" title="Pierre"><i></i><span id="rp">0</span></span>
+  <span class="res r-o" title="Or"><i></i><span id="ro">0</span></span>
+  <span class="res pop" title="Population"><i></i><span id="rpop">0/0</span></span>
+  <span class="cats" title="Travailleurs · Soldats · Religieux · Santé · Enfants" id="rcats"></span>
+  <span id="age">Âge des villages</span>
+  <span class="cats" id="rterr" title="Part des terres contrôlées (victoire territoriale à 45 % tenus 4 minutes)"></span>
+  <span class="sp"></span>
+  <span id="fps"></span>
+  <span id="clock" class="res">0:00</span>
+  <span class="cats" id="moment"></span>
+  <button class="tbtn" id="bMenu" aria-label="Menu" aria-expanded="false">≡</button>
+  <div id="tools">
+  <div class="seg" id="speed2" title="Vitesse du jeu (touches + et −)"><button data-v="0.5">×½</button><button data-v="1">×1</button><button data-v="1.5">×1,5</button><button data-v="2">×2</button><button data-v="3">×3</button></div>
+  <button class="tbtn" id="bIdle" title="Villageois inactif (touche .)">Inactifs <span id="nIdle">0</span></button>
+  <button class="tbtn" id="bTech" title="Arbre des savoirs (S)">Savoirs <span id="techMini"></span></button>
+  <button class="tbtn" id="bAuto" title="Autonomie totale (T) : ta civilisation se développe seule, tu gardes l’offensive">Autonomie</button>
+  <button class="tbtn" id="bDiplo" title="Diplomatie (D)">Diplomatie</button>
+  <button class="tbtn" id="bPause" title="Pause, sauvegarde et son (P)">Pause</button>
+  <button class="tbtn" id="bBox" title="Sélectionner plusieurs personnages avec un cadre">Cadre</button>
+  </div>
+</div></div>
+<div id="left"><div id="evBox" role="status" hidden></div><div id="tuto" hidden></div><div id="msgs"></div></div>
+<div id="panel"><div class="weave"></div><div id="panelin">
+  <canvas id="mini" width="192" height="192"></canvas>
+  <div id="info"></div>
+  <div id="cmds"></div>
+  <button class="tbtn" id="bDesel" aria-label="Désélectionner" hidden>✕</button>
+</div></div>
+<div id="diplo" hidden><div class="weave"></div><div class="pad"><h3>Diplomatie <button class="tbtn" id="diploClose">Fermer</button></h3>
+  <div id="postureBox"></div><div id="diploList"></div><div id="raceBox"></div></div></div>
+<div class="ov" id="techs" hidden><div class="ovin">
+  <div class="thead"><div><h2>Arbre des savoirs</h2><div class="sub" id="techSub"></div></div><button class="tbtn" id="techClose">Fermer (Échap)</button></div>
+  <div class="tscroll"><div class="tree" id="tree"></div></div>
+  <h3 class="wh">Merveilles naturelles</h3><div class="wonders" id="wonders"></div>
+</div></div>
+<div id="tip" hidden></div><div id="traceTip" hidden></div>
+
+<div class="ov" id="start"><div class="ovin">
+  <div class="seg langs" data-notr><button data-lang="fr" lang="fr">Français</button><button data-lang="pt" lang="pt-BR">Português</button><button data-lang="es" lang="es">Español</button></div>
+  <h1 data-notr>Os caminhos <span>do Peabirú</span></h1>
+  <p class="lead">Le Peabirú, ce sont les anciens chemins qui reliaient la côte du Brésil aux Andes. Amérique du Sud, vers l’an 1000. Des Andes à l’Amazonie, sept peuples bâtissent, commercent, prient, soignent et se font la guerre. Chacun de tes habitants vit sa vie : tu peux le laisser faire ou le diriger.</p>
+  <p><button class="go alt" id="bGuide">Comment jouer ?</button></p>
+  <div id="contBox" hidden><button class="go" id="cont">Continuer la partie</button><span id="contInfo"></span></div>
+  <div class="reg">Les Andes</div><div class="civs" id="civsA"></div>
+  <div class="reg">L’Amazonie et la côte du Brésil</div><div class="civs" id="civsB"></div>
+  <div class="opts">
+    <label>Difficulté<div class="seg" id="diff"><button data-v="0">Facile</button><button data-v="1">Normal</button><button data-v="2">Difficile</button></div></label>
+    <label>Adversaires<div class="seg" id="ais"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></label>
+    <label>Vitesse<div class="seg" id="speed"><button data-v="0.5">×½</button><button data-v="1">×1</button><button data-v="1.5">×1,5</button><button data-v="2">×2</button></div></label>
+    <label>Graphismes<div class="seg" id="q"><button data-v="0">Bas</button><button data-v="1">Moyen</button><button data-v="2">Élevé</button></div></label>
+    <label>Posture<div class="seg" id="posture"><button data-v="0">Défensive</button><button data-v="1">Agressive</button><button data-v="2">Commerciale</button></div></label>
+    <label>Victoire<div class="seg" id="victory"><button data-v="0">Toutes</button><button data-v="1">Militaire</button><button data-v="2">Économique</button><button data-v="3">Territoriale</button></div></label>
+    <label>Autonomie totale<div class="seg" id="auto"><button data-v="0">Non</button><button data-v="1">Oui</button></div></label>
+    <label>Événements<div class="seg" id="ev"><button data-v="0">Non</button><button data-v="1">Oui</button></div></label>
+    <label>Tutoriel<div class="seg" id="tutoOpt"><button data-v="0">Non</button><button data-v="1">Oui</button></div></label>
+    <button class="go" id="go">Commencer</button>
+  </div>
+  <div id="tipday"></div>
+</div></div>
+<div class="ov" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideT"><div class="ovin">
+  <div class="gtop"><h2 id="guideT">Comment jouer ?</h2><button class="tbtn" id="guideX">Fermer</button></div>
+  <p class="lead">Tu guides un peuple d’Amérique du Sud vers l’an 1000. Tu fais grandir son village, tu explores, tu commerces ou tu combats, jusqu’à la victoire. Tes habitants savent travailler seuls : commence par les regarder vivre.</p>
+  <h3>Tes premières minutes</h3>
+  <ol class="pas">
+    <li><b>Choisis un peuple</b> et clique sur « Commencer ». Le tutoriel t’accompagne pas à pas.</li>
+    <li><b>Récolte</b> : la nourriture nourrit et fait naître les habitants, le bois et la pierre servent à bâtir, l’or paie les soldats et le commerce.</li>
+    <li><b>Bâtis des maisons</b> : chacune permet d’avoir plus d’habitants, jusqu’à 300.</li>
+    <li><b>Choisis un savoir</b> dans l’arbre : chaque découverte améliore ton peuple ou débloque un bâtiment.</li>
+    <li><b>Forme des soldats</b> à la caserne et place-en dans une tour : les autres peuples ne restent pas toujours calmes.</li>
+    <li><b>Passe à l’âge suivant</b> au centre du village, puis vise une victoire : militaire, économique ou territoriale.</li>
+  </ol>
+  <p class="astuce"><b>Tu préfères regarder ?</b> Active l’autonomie totale (touche <kbd>T</kbd>) : ton village se développe seul, et tu gardes la main sur l’offensive.</p>
+  <div class="help">
+    <div><h4>Commander</h4><ul><li>Clic gauche : sélectionner, glisser pour un cadre, double-clic sur une unité : toutes les unités du même type à l’écran.</li><li>Clic droit : déplacer, récolter, construire, attaquer, soigner. <kbd>Ctrl</kbd>+clic droit : marche d’attaque.</li><li>Caméra : flèches ou bords d’écran, molette pour zoomer, <kbd>A</kbd>/<kbd>E</kbd> ou <kbd>Alt</kbd>+glisser pour tourner, clic molette pour déplacer.</li></ul></div>
+    <div><h4>Quatre catégories</h4><ul><li><b>Travailleurs</b> : les femmes cultivent et cueillent, les hommes construisent, coupent, extraient et chassent. Les artisanes fabriquent étoffes et céramiques à la maison, puis les portent au centre ou au marché pour gagner de l’or.</li><li><b>Soldats</b> : défendent la cité, font des rondes, attaquent, bâtissent.</li><li><b>Religieux</b> : soignent, bénissent, convertissent, bâtissent et renforcent les bâtiments.</li><li><b>Santé</b> : soignent vite, bâtissent et renforcent.</li><li><b>Chef</b> : chaque village a le sien (cacique, morubixaba, mallku…). Il fixe une priorité, répartit les tâches et choisit le moment d’attaquer. Touche <kbd>C</kbd> pour le trouver.</li><li><b>Familles</b> : les couples ont des enfants, gardés par les femmes ; les garçons deviennent guerriers, ou travailleurs si le village manque de bras.</li><li><b>Artisanat</b> : quand les greniers débordent, des femmes tissent ou font de la céramique, ce qui rapporte de l’or.</li></ul></div>
+    <div><h4>Le Peabirú</h4><ul><li>Le grand chemin relie les Andes à la côte : on y marche 35 % plus vite.</li><li>Une <b>étape</b> se prend en y laissant du monde quelques secondes. Tenue, elle rapporte or, savoir, territoire et +6 % de commerce.</li><li>Sécheresse, crue, El Niño, solstice : des <b>événements</b> touchent tous les peuples.</li><li>Au centre du village, passe à l’Âge des cités puis à l’<b>Âge des confédérations</b>.</li></ul></div>
+    <div><h4>Vivre au village</h4><ul><li><b>Améliorations</b> : clique sur un bâtiment. Chacun propose des progrès de technique, de personnages ou de construction, qui valent pour tout ton peuple.</li><li><b>Rien à faire ?</b> On danse, ou on rend service : balayer, arroser les cultures, ramasser du bois mort, entretenir les bâtiments, s’entraîner, prier.</li><li><b>Cuisine</b> : la Mouture débloque le moulin à farine (maïs, quinoa ou manioc selon ton peuple), puis viennent les pains et les boissons fermentées. Mieux nourri, le peuple travaille plus.</li><li><b>Feu</b> : un bâtiment en feu perd ses PV. Tout le monde peut l’éteindre avec de l’eau : clic droit sur le bâtiment.</li><li><b>Repos</b> : danse, musique et rituels guérissent et donnent de l’entrain.</li><li><b>La journée</b> : on travaille le jour, on mange le soir autour du feu près des maisons, puis on dort. Le repas soigne et donne des forces jusqu’au lendemain. Quelques soldats montent la garde.</li><li><b>Petit pont</b> : une passerelle de bois libère un personnage isolé.</li></ul></div>
+    <div><h4>Guerre</h4><ul><li><b>Palissade</b> : clique sur son bouton, puis dessine le tracé en gardant le bouton enfoncé. Les travailleurs la bâtissent. Elle arrête les ennemis, qui doivent la détruire pour passer ; les portes s’ouvrent pour ton peuple.</li><li>La mêlée bat les boucliers, les boucliers battent les tireurs, les tireurs battent la mêlée.</li><li><b>Formations</b> : ligne, coin, cercle, colonne, à choisir avec au moins trois soldats.</li><li><b>Par lot</b> : à la caserne, <kbd>Maj</kbd>+clic forme 3 soldats d’un coup, plus vite.</li><li><b>Améliorations</b> : la caserne améliore les armes, les protections, le tir et l’entraînement de tous tes soldats.</li><li><b>Distance de tir</b> : de loin, moyenne ou de près. Plus un tireur est proche, plus il fait de dégâts.</li><li><b>Reddition</b> : encerclés par au moins 6 guerriers, les villageois et les enfants ennemis se rendent. Ton chef vient alors les rallier.</li><li><b>Bateaux</b> : les bateaux de pêche portent 3 personnes et tirent à l’arc. Clic droit sur un ennemi proche de l’eau pour l’attaquer.</li><li><b>Siège</b> : une cité encerclée manque de vivres et n’a plus de naissances. Béliers et porteurs de feu abattent les bâtiments.</li><li><b>Abri</b> : centre, caserne, tour et temple protègent ceux qui s’y réfugient.</li><li><b>Tours</b> : de 1 à 5 guerriers à l’intérieur la rendent plus puissante et plus résistante.</li><li><b>Conversion</b> : en guerre, les religieux convertissent d’eux-mêmes les ennemis proches.</li></ul></div>
+    <div><h4>Diplomatie</h4><ul><li>Un <b>éclaireur</b> prend contact avec les autres peuples.</li><li>Un <b>allié</b> partage sa vision et entre en guerre à tes côtés.</li><li>Chaque peuple est en guerre, neutre, en commerce ou allié avec toi.</li><li>Construis un marché et des caravanes pour commercer.</li><li><b>Marché</b> : achète et vends vivres, bois, pierre et or. Vendre fait baisser un cours, acheter le fait monter. Plus il circule d’or, plus l’<b>inflation</b> monte : au marché, l’or achète moins, et les savoirs et les techniques coûtent plus cher.</li><li><b>Fleuve et lac</b> : un embarcadère au bord de l’eau forme des pêcheurs et de grandes pirogues. Clic droit sur la pirogue pour embarquer, puis sur une rive pour débarquer. Le soir, les bateaux rentrent au port.</li><li>Au marché, échange tes surplus contre ce qui te manque.</li><li>Attaquer un peuple neutre déclare la guerre.</li><li>Un peuple proche de la victoire se fait des ennemis.</li></ul></div>
+    <div><h4>Gagner</h4><ul><li><b>Militaire</b> : vaincre tous les autres peuples. Un peuple sans centre pendant 3 minutes est vaincu.</li><li><b>Économique</b> : réunir un trésor de 13000 or.</li><li><b>Territoriale</b> : contrôler 45 % des terres pendant 4 minutes.</li><li>Avec « Toutes », garder son monument debout 3 minutes gagne aussi.</li><li><kbd>S</kbd> arbre des savoirs : découvertes, merveilles naturelles.</li><li><kbd>T</kbd> autonomie totale : la cité se gère seule, à toi l’offensive.</li><li><kbd>D</kbd> diplomatie · <kbd>H</kbd> centre · <kbd>.</kbd> inactif · <kbd>+</kbd>/<kbd>−</kbd> vitesse · <kbd>P</kbd> pause</li></ul></div>
+  </div>
+  <p><button class="go" id="guideOk">J’ai compris</button></p>
+</div></div>
+<div id="nogl" class="ov" hidden><div class="ovin"><h2>WebGL indisponible</h2><p>Ce jeu en 3D a besoin de WebGL. Active l’accélération matérielle de ton navigateur ou essaie un autre navigateur.</p></div></div>
+
+<div class="ov" id="pause" hidden><div class="ovin"><div class="endbox"><div class="weave"></div><div class="pad">
+  <h2>Pause</h2><p id="pauseCiv"></p>
+  <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="go" id="resume">Reprendre</button><button class="tbtn" id="bSave">Sauvegarder</button><button class="tbtn" id="menu">Sauvegarder et revenir au menu</button><button class="tbtn" id="bGuide2">Comment jouer ?</button><button class="tbtn" id="quit">Abandonner</button></p>
+  <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="tbtn tg" id="sMus"></button><button class="tbtn tg" id="sFx"></button><button class="tbtn tg" id="sNuit"></button></p>
+  <div class="seg langs" data-notr><button data-lang="fr" lang="fr">Français</button><button data-lang="pt" lang="pt-BR">Português</button><button data-lang="es" lang="es">Español</button></div>
+  <p id="saveMsg" role="status"></p><p class="note">La partie se sauvegarde toute seule toutes les 45 secondes, dans ce navigateur seulement. <kbd>M</kbd> coupe le son.</p>
+</div></div></div></div>
+<div class="ov" id="end" hidden><div class="ovin"><div class="endbox"><div class="weave"></div><div class="pad">
+  <h2 id="endTitle"></h2><p id="endWhy" class="lead"></p><table id="endStats"></table>
+  <p class="note">Tu peux aussi rester : le monde continue, toute la carte est visible, et tu regardes comment les peuples évoluent.</p>
+  <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="go" id="again">Nouvelle partie</button><button class="go alt" id="stay">Rester sur la carte</button></p>
+</div></div></div></div>
+
+<script src="lib/three.min.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="units.js"></script>
+<script src="techs.js"></script>
+<script src="world.js"></script>
+<script src="peabiru.js"></script>
+<script src="vie.js"></script>
+<script src="guerre.js"></script>
+<script src="rythme.js"></script>
+<script src="rallie.js"></script>
+<script src="rempart.js"></script>
+<script src="marche.js"></script>
+<script src="ameliorations.js"></script>
+<script src="ai.js"></script>
+<script src="save.js"></script>
+<script src="i18n.js"></script>
+<script src="audio.js"></script>
+<script src="emblemes.js"></script>
+<script src="models.js"></script>
+<script src="batiments.js"></script>
+<script src="murs.js"></script>
+<script src="annexes.js"></script>
+<script src="decor.js"></script>
+<script src="personnages.js"></script>
+<script src="faune.js"></script>
+<script src="sites.js"></script>
+<script src="feu.js"></script>
+<script src="render3d.js"></script>
+<script src="tuto.js"></script>
+<script src="ui.js"></script>
+</body></html>
